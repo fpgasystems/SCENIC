@@ -1,0 +1,4 @@
+[submodule "submodules/Coyote"]
+	path = submodules/Coyote
+	url = https://gitlab.inf.ethz.ch/bramhorst/Coyote.git
+	branch = features/v80-networking
