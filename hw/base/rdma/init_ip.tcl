@@ -1,4 +1,4 @@
-if {$cfg(fpga_arch) eq "ultrascale+"} {
+if {$cfg(fpga_arch) eq "ultrascale_plus"} {
     create_ip -name ila -vendor xilinx.com -library ip -version 6.2 -module_name ila_perf_rdma
 } elseif {$cfg(fpga_arch) eq "versal"} {
     create_ip -name axis_ila -vendor xilinx.com -library ip -module_name ila_perf_rdma 
