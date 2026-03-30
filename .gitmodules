@@ -6,4 +6,8 @@
 	path = submodules/rdma-core
 	url = https://github.com/maximilianheer/rdma-core.git
 	branch = SCENIC_integration
-	
+
+[submodule "submodules/perftest"]
+	path = submodules/perftest
+	url = https://github.com/maximilianheer/perftest.git
+	branch = SCENIC_integration
