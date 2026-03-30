@@ -2,3 +2,8 @@
 	path = submodules/Coyote
 	url = https://gitlab.inf.ethz.ch/bramhorst/Coyote.git
 	branch = features/v80-networking
+[submodule "submodules/rdma-core"]
+	path = submodules/rdma-core
+	url = https://github.com/maximilianheer/rdma-core.git
+	branch = SCENIC_integration
+	
