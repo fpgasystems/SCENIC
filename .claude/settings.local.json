@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//mnt/scratch/hmaximili/SCENIC/**)",
+      "Read(//pub/scratch/hmaximili/SCENIC/**)",
+      "Read(//pub/scratch/hmaximili/Coyote/sw/**)",
+      "Read(//pub/scratch/hmaximili/Coyote/**)"
+    ],
+    "additionalDirectories": [
+      "/mnt/scratch/hmaximili/SCENIC/submodules/rdma-core/providers/scenic_ib",
+      "/pub/scratch/hmaximili/SCENIC/submodules/rdma-core/providers/scenic_ib",
+      "/mnt/scratch/hmaximili/SCENIC/submodules/perftest",
+      "/pub/scratch/hmaximili/SCENIC/submodules/perftest"
+    ]
+  }
+}
