@@ -423,7 +423,7 @@ always_ff @(posedge aclk) begin
 end 
 
 // Assign the final IRQ notification signal based on both triggers
-assign notify.valid = dma_packet_counter_irq_trigger || dma_time_counter_irq_trigger;
+assign notify.valid = (dma_packet_counter_irq_trigger || dma_time_counter_irq_trigger) && (host_networking_buff_vaddr != 0); // We only want to trigger IRQs if the control setup has been done (base address of the packet buffers has been set)
 
 
 // ----------------------------------------------------------------------------
