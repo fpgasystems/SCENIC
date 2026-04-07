@@ -81,8 +81,9 @@ all:
 	cp -r $(COYOTE_DIR)/src/* $(BUILD_DIR)/src/
 	cp -r $(COYOTE_DIR)/include/* $(BUILD_DIR)/include/
 	echo $(EXTRA_CFLAGS)
-	
+
 	$(MAKE) -C $(KERNEL_DIR) M=$(BUILD_DIR) modules
+	rm -rf $(BUILD_DIR)/src $(BUILD_DIR)/include $(BUILD_DIR)/Makefile
 
 clean:
 	rm -rf build
