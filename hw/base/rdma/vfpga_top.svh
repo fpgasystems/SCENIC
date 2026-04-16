@@ -68,6 +68,8 @@ always_comb axi_ctrl.tie_off_s();
 always_comb notify.tie_off_m();
 always_comb cq_rd.tie_off_s();
 always_comb cq_wr.tie_off_s();
+always_comb axis_host_networking_tx.tie_off_m();
+always_comb axis_host_networking_rx.tie_off_s();
 
 // ILA for debugging
 ila_perf_rdma inst_ila_perf_rdma (

@@ -268,7 +268,8 @@ static int vfpga_net_open(struct net_device *dev)
     writeq((uint64_t)vfpga->vfpga_net_rx_buf, vfpga->vfpga_net_ctrl + 1);
 
     // Offset 2: HOST_NETWORKING_BUFF_STRIDE 
-    writeq(BUFFER_STRIDE, vfpga->vfpga_net_ctrl + 2);
+    int32_t buff_stride_hw = readq(vfpga->vfpga_net_ctrl + 2);
+    BUG_ON(buff_stride_hw != BUFFER_STRIDE);
 
     // Offset 3: HOST_NETWORKING_RING_SIZE
     // Use 511 instead of 512 to leave one sentinel slot, preventing the
@@ -284,6 +285,9 @@ static int vfpga_net_open(struct net_device *dev)
 
     // Offset 7: HOST_NETWORKING_IRQ_TIMEOUT
     writeq(500, vfpga->vfpga_net_ctrl + 7);
+
+    // Offset 8: HOST_NETWORKING_ACTIVE
+    writeq(1, vfpga->vfpga_net_ctrl + 8);
 
     pr_info("vfpga_net: device %s opened\n", dev->name);
 

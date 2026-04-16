@@ -25,24 +25,6 @@
 
 import lynxTypes::*;
 
-/**
- * perf_fpga_axi_ctrl_parser
- * @brief Reads from/wites to the AXI Lite stream containing the benchmark data
- * 
- * @param[in] aclk Clock signal
- * @param[in] aresetn Active low reset signal
- 
- * @param[in/out] axi_ctrl AXI Lite Control signal, from/to the host via PCIe and XDMA
-
- * @param[out] bench_ctrl Benchmark trigger to start reads/writes
- * @param[in] bench_done Number of completed reps
- * @param[in] bench_timer Benchmark timer
- * @param[out] bench_vaddr Buffer virtual address for reading/writing
- * @param[out] bench_len Buffer length (size in bytes) for reading/writing
- * @param[out] bench_pid Coyote thread ID
- * @param[out] bench_n_reps Requested number (from the user software) of read/write reps
- * @param[out] bench_n_beats Number of AXI data beats (check vfpga_top.svh and README for description)
- */
 module host_networking_axi_ctrl_parser (
   input  logic                        aclk,
   input  logic                        aresetn,
@@ -51,18 +33,19 @@ module host_networking_axi_ctrl_parser (
 
   output logic [PID_BITS-1:0]         host_networking_pid, 
   output logic [VADDR_BITS-1:0]       host_networking_buff_addr, 
-  output logic [VADDR_BITS-1:0]       host_networking_buff_stride,
-  output logic [VADDR_BITS-1:0]       host_networking_ring_size,
-  input  logic [VADDR_BITS-1:0]       host_networking_ring_tail,
-  output logic [VADDR_BITS-1:0]       host_networking_ring_head,
+  input  logic [15:0]                 host_networking_buff_stride,
+  output logic [15:0]                 host_networking_ring_size,
+  input  logic [15:0]                 host_networking_ring_tail,
+  output logic [15:0]                 host_networking_ring_head,
   output logic [31:0]                 host_networking_irq_coalesce, 
-  output logic [31:0]                 host_networking_irq_timeout
+  output logic [31:0]                 host_networking_irq_timeout,
+  output logic                        host_networking_active
 );
 
 /////////////////////////////////////
 //          CONSTANTS             //
 ///////////////////////////////////
-localparam integer N_REGS = 8;
+localparam integer N_REGS = 9;
 localparam integer ADDR_MSB = $clog2(N_REGS);
 localparam integer ADDR_LSB = $clog2(AXIL_DATA_BITS/8);
 localparam integer AXI_ADDR_BITS = ADDR_LSB + ADDR_MSB;
@@ -93,7 +76,6 @@ logic ctrl_reg_wren;
 //         REGISTER MAP           //
 ///////////////////////////////////
 
-// 0 (WO)   : Buffer virtual address
 localparam integer HOST_NETWORKING_PID_REG = 0;
 localparam integer HOST_NETWORKING_BUFF_VADDR_REG = 1;
 localparam integer HOST_NETWORKING_BUFF_STRIDE_REG = 2;
@@ -102,6 +84,7 @@ localparam integer HOST_NETWORKING_RING_TAIL_REG = 4;
 localparam integer HOST_NETWORKING_RING_HEAD_REG = 5;
 localparam integer HOST_NETWORKING_IRQ_COALESCE_REG = 6;
 localparam integer HOST_NETWORKING_IRQ_TIMEOUT_REG = 7;
+localparam integer HOST_NETWORKING_ACTIVE_REG = 8;
 
 /////////////////////////////////////
 //         WRITE PROCESS          //
@@ -129,13 +112,6 @@ always_ff @(posedge aclk) begin
           for (int i = 0; i < (AXIL_DATA_BITS/8); i++) begin
             if(axi_ctrl.wstrb[i]) begin
               ctrl_reg[HOST_NETWORKING_BUFF_VADDR_REG][(i*8)+:8] <= axi_ctrl.wdata[(i*8)+:8];
-            end
-          end
-
-        HOST_NETWORKING_BUFF_STRIDE_REG:    // Buffer virtual address
-          for (int i = 0; i < (AXIL_DATA_BITS/8); i++) begin
-            if(axi_ctrl.wstrb[i]) begin
-              ctrl_reg[HOST_NETWORKING_BUFF_STRIDE_REG][(i*8)+:8] <= axi_ctrl.wdata[(i*8)+:8];
             end
           end
 
@@ -167,6 +143,12 @@ always_ff @(posedge aclk) begin
             end
           end
 
+        HOST_NETWORKING_ACTIVE_REG: 
+          for (int i = 0; i < (AXIL_DATA_BITS/8); i++) begin
+            if(axi_ctrl.wstrb[i]) begin
+              ctrl_reg[HOST_NETWORKING_ACTIVE_REG][(i*8)+:8] <= axi_ctrl.wdata[(i*8)+:8];
+            end
+          end
         default: ;
       endcase
     end
@@ -179,11 +161,11 @@ end
 always_comb begin
   host_networking_buff_addr             = ctrl_reg[HOST_NETWORKING_BUFF_VADDR_REG][VADDR_BITS-1:0];
   host_networking_pid                   = ctrl_reg[HOST_NETWORKING_PID_REG][PID_BITS-1:0];
-  host_networking_buff_stride           = ctrl_reg[HOST_NETWORKING_BUFF_STRIDE_REG][VADDR_BITS-1:0];
-  host_networking_ring_size             = ctrl_reg[HOST_NETWORKING_RING_SIZE_REG][VADDR_BITS-1:0];
-  host_networking_ring_head             = ctrl_reg[HOST_NETWORKING_RING_HEAD_REG][VADDR_BITS-1:0];
+  host_networking_ring_size             = ctrl_reg[HOST_NETWORKING_RING_SIZE_REG][15:0];
+  host_networking_ring_head             = ctrl_reg[HOST_NETWORKING_RING_HEAD_REG][15:0];
   host_networking_irq_coalesce          = ctrl_reg[HOST_NETWORKING_IRQ_COALESCE_REG][31:0];
   host_networking_irq_timeout           = ctrl_reg[HOST_NETWORKING_IRQ_TIMEOUT_REG][31:0];
+  host_networking_active                = ctrl_reg[HOST_NETWORKING_ACTIVE_REG][0];
 end
 
 /////////////////////////////////////
@@ -200,8 +182,10 @@ always_ff @(posedge aclk) begin
       axi_rdata <= 0;
 
       case (axi_araddr[ADDR_LSB+:ADDR_MSB])
-        HOST_NETWORKING_RING_TAIL_REG:   // Number of completions
+        HOST_NETWORKING_RING_TAIL_REG:      // Number of completions
           axi_rdata[31:0] <= host_networking_ring_tail;
+        HOST_NETWORKING_BUFF_STRIDE_REG:    // Buffer stride
+          axi_rdata[31:0] <= host_networking_buff_stride;
         default: ;
       endcase
     end
