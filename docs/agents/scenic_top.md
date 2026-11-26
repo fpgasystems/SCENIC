@@ -44,6 +44,3 @@ A FPGA SmartNIC built as a Coyote design plus host software:
 3. Driver: `cd driver && make TARGET_PLATFORM=<ultrascale_plus|versal>`.
 4. Program + load: `util/program_hacc_local.sh -b <bit> -d driver/build/scenic_driver.ko -i <dev>`. The script passes `ip_addr`/`mac_addr` (comma-separated, one per device) from `hdev get network`.
 5. Netdev: bring up the interface and assign an IP (`ip addr add`, `ip link set up`). Verbs: build rdma-core + perftest ([sw.md](sw.md)).
-
-## Known issues
-See `known_issues.md` (same directory).

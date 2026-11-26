@@ -7,7 +7,7 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 
 ## Start here
 - Agent docs: @docs/agents/scenic_top.md. It maps the repo, the Coyote features SCENIC uses and links to `hw.md`, `driver.md`, `sw.md`, `experiments.md`.
-- Known bugs: `docs/agents/known_issues.md`. Check it before assuming a feature works.
+- Known bugs: `.claude/plans/known_issues.md` (local, not committed). Check it before assuming a feature works.
 - Coyote's agent docs (`CLAUDE.md`, `docs/agents/`) exist on Coyote `master`, not on the pinned `integrations/SCENIC` commit. They describe master: e.g. master rejects networking on Versal, while `integrations/SCENIC` supports it (DCMAC, QSFP 0 only).
 - Local planning files (not committed): `.claude/plans/master_plan.md` (work packages) and `.claude/plans/progress.md` (task ledger).
 
