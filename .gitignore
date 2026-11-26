@@ -49,3 +49,8 @@ misc/
 *.DS_Store
 *.venv
 __pycache__
+
+# SCENIC
+backups/
+util/results*
+.claude/
