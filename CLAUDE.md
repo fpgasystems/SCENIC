@@ -27,7 +27,7 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 - Update `docs/agents/` in the same change when behaviour changes. `CLAUDE.md` must not exceed 100 lines.
 
 ## Testing
-- The only committed testbench is `tests/hw/arbitrary_packet_processing/` (APP end-to-end; not yet created).
+- The only committed testbench is `tests/hw/arbitrary_packet_processing/` (APP end-to-end, Verilator ≥ 5; see its README).
 - Per-task SCENIC testbenches and scripts live in `.claude/tb/<task>/`. Coyote testbenches live in `submodules/Coyote/.claude/tb/<task>/`. Neither is committed.
 - A bug-fix test must fail on the old code and pass with the fix. Check the simulator log, not just the exit code.
 - No Vivado `make project`/`bitgen`/`sim` without asking (hours). Driver and SW builds are fine.
