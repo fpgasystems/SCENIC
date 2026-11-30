@@ -33,7 +33,8 @@ A FPGA SmartNIC built as a Coyote design plus host software:
 |---|---|---|
 | [hw/base/](../../hw/base/) | `CMakeLists.txt` (base design), `arbitrary_packet_processing/` (vFPGA 0), `rdma/` (vFPGA 1) | [hw.md](hw.md) |
 | [driver/](../../driver/) | `scenic_driver.ko`: `vfpga_net.c` (netdev), `scenic_rdma.c` (ib_device), `scenic_setup.c` (probe glue) | [driver.md](driver.md) |
-| `submodules/rdma-core`, `submodules/perftest` | Forks (maximilianheer, `SCENIC_integration`) | [sw.md](sw.md) |
+| `submodules/rdma-core` | Fork `fpgasystems/rdma-core`, branch `integrations/SCENIC` | [sw.md](sw.md) |
+| `submodules/perftest` | Fork (maximilianheer, `SCENIC_integration`) | [sw.md](sw.md) |
 | `submodules/Coyote` | Shell, driver core, libcoyote | Coyote `docs/agents` (master) |
 | `experiments/` | Section 8 experiment harness (to come) | [experiments.md](experiments.md) |
 | [util/program_hacc_local.sh](../../util/program_hacc_local.sh) | Program bitstream + insert driver on ETH HACC nodes (hdev CLI), one or more devices | — |

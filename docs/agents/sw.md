@@ -1,6 +1,6 @@
 # Software (`submodules/rdma-core`, `submodules/perftest`)
 
-**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `f67b60a4`, perftest `c70ec4c5` (forks by maximilianheer, branch `SCENIC_integration`; the pins are not on that branch tip). Line numbers below are for these commits.
+**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `9d08fec5` (fork `fpgasystems/rdma-core`, branch `integrations/SCENIC`, rebased on upstream master), perftest `c70ec4c5` (fork by maximilianheer). Line numbers below are for these commits.
 
 ## rdma-core: `providers/scenic_ib`
 | File | Role |
