@@ -12,7 +12,7 @@ A FPGA SmartNIC built as a Coyote design plus host software:
   - an RDMA passthrough vFPGA (vFPGA 1);
   - a Linux netdev over APP, and an `ib_device` named `scenic_ib%d`;
   - a user-space verbs provider (`scenic_ib`, rdma-core fork) that maps verbs onto `cThread`;
-  - a perftest fork and, later, the paper experiments.
+  - later, the paper experiments.
 
 ## Coyote features SCENIC relies on
 | Feature | Where (Coyote) | Used for |
@@ -34,14 +34,14 @@ A FPGA SmartNIC built as a Coyote design plus host software:
 | [hw/base/](../../hw/base/) | `CMakeLists.txt` (base design), `arbitrary_packet_processing/` (vFPGA 0), `rdma/` (vFPGA 1) | [hw.md](hw.md) |
 | [driver/](../../driver/) | `scenic_driver.ko`: `vfpga_net.c` (netdev), `scenic_rdma.c` (ib_device), `scenic_setup.c` (probe glue) | [driver.md](driver.md) |
 | `submodules/rdma-core` | Fork `fpgasystems/rdma-core`, branch `integrations/SCENIC` | [sw.md](sw.md) |
-| `submodules/perftest` | Fork (maximilianheer, `SCENIC_integration`) | [sw.md](sw.md) |
 | `submodules/Coyote` | Shell, driver core, libcoyote | Coyote `docs/agents` (master) |
 | `experiments/` | Section 8 experiment harness (to come) | [experiments.md](experiments.md) |
 | [util/program_hacc_local.sh](../../util/program_hacc_local.sh) | Program bitstream + insert driver on ETH HACC nodes (hdev CLI), one or more devices | — |
+| [util/scenic_env.sh](../../util/scenic_env.sh) | `source` it so verbs applications load SCENIC's libibverbs + `scenic_ib` | [sw.md](sw.md) |
 
 ## Typical workflow
 1. `git submodule update --init --recursive`.
 2. HW: `cd hw/base && mkdir build_hw && cd build_hw && cmake .. -DFDEV_NAME=<dev> && make project && make bitgen`.
 3. Driver: `cd driver && make TARGET_PLATFORM=<ultrascale_plus|versal>`.
 4. Program + load: `util/program_hacc_local.sh -b <bit> -d driver/build/scenic_driver.ko -i <dev>`. The script passes `ip_addr`/`mac_addr` (comma-separated, one per device) from `hdev get network`.
-5. Netdev: bring up the interface and assign an IP (`ip addr add`, `ip link set up`). Verbs: build rdma-core + perftest ([sw.md](sw.md)).
+5. Netdev: bring up the interface and assign an IP (`ip addr add`, `ip link set up`). Verbs: build rdma-core, install perftest, `source util/scenic_env.sh` ([sw.md](sw.md)).

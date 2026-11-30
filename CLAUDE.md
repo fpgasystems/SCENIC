@@ -14,7 +14,7 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 ## Stack
 - HW: SystemVerilog vFPGAs in `hw/`, built through Coyote's CMake flow (`find_package(CoyoteHW)`, `load_apps`, `create_hw`). Vivado ≥ 2022.1 for UltraScale+, ≥ 2024.2 for Versal.
 - Driver: one Linux kernel module (`scenic_driver.ko`), C, GPL-2.0. It is Coyote's driver compiled with `-DEN_SCENIC` plus SCENIC's files.
-- SW: rdma-core fork with the `scenic_ib` provider (C + C++17 bridge to libcoyote's `cThread`) and a perftest fork, both submodules.
+- SW: rdma-core fork (submodule) with the `scenic_ib` provider (C + C++17 bridge to libcoyote's `cThread`). perftest is the distribution package.
 
 ## Conventions & rules
 - Keep code changes to the bare minimum needed for the feature or fix. No overly complex or verbose code.
@@ -37,7 +37,7 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 - HW (hours): `cd hw/base && mkdir build_hw && cd build_hw && cmake .. -DFDEV_NAME=<u55c|u250|u280|v80> && make project && make bitgen`.
 - Driver: `cd driver && make TARGET_PLATFORM=<ultrascale_plus|versal>` → `driver/build/scenic_driver.ko`. It copies `submodules/Coyote/driver` into `build/`, so the Coyote submodule must be checked out. No new warnings.
 - rdma-core provider: `cd submodules/rdma-core && ./build.sh` (compiles `submodules/Coyote/sw/src/*.cpp` into the provider).
-- perftest: `cd submodules/perftest && ./autogen.sh && ./configure && make`, then `source export_paths.sh` to pick up the `scenic_ib` provider.
+- perftest: install the distribution package (`apt install perftest`), then `source util/scenic_env.sh` so it uses SCENIC's libibverbs and `scenic_ib` provider.
 - Program and load on the ETH HACC: `util/program_hacc_local.sh -b <bitstream> -d driver/build/scenic_driver.ko -i <dev>[,<dev>]`.
 
 ## Gotchas

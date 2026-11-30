@@ -1,6 +1,6 @@
-# Software (`submodules/rdma-core`, `submodules/perftest`)
+# Software (`submodules/rdma-core`)
 
-**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `9d08fec5` (fork `fpgasystems/rdma-core`, branch `integrations/SCENIC`, rebased on upstream master), perftest `c70ec4c5` (fork by maximilianheer). Line numbers below are for these commits.
+**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `9d08fec5` (fork `fpgasystems/rdma-core`, branch `integrations/SCENIC`, rebased on upstream master). Line numbers below are for this commit.
 
 ## rdma-core: `providers/scenic_ib`
 | File | Role |
@@ -19,8 +19,8 @@ Build: `cd submodules/rdma-core && ./build.sh` → `build/lib/libscenic_ib-rdmav
 - `post_send` (`:564`): only `IBV_WR_RDMA_WRITE` and `IBV_WR_RDMA_READ`. When the rkey changes, the QP context is rewritten first (`cthread_write_qp_ctx(..., 0, 1)`), then the provider calls `cthread_invoke_rdma`. There is no `post_recv`, so SEND/RECV is unsupported.
 - `poll_cq` (`:285`): completions come from per-QP cThread completion counters (`checkCompleted` for RDMA WRITE/READ), not from a hardware CQ.
 
-## perftest fork
-Upstream perftest plus data validation for RDMA write/read (`4f48008d`) and `export_paths.sh`. That script sets `LD_LIBRARY_PATH` and `RDMA_PROVIDER_PATH` to `../rdma-core/build/lib`. Build: `./autogen.sh && ./configure && make`, then `source export_paths.sh` before running `ib_write_bw`/`ib_read_lat` etc.
+## Running verbs applications (perftest)
+rdma-core is built in place (`-DIN_PLACE=1`): its `libibverbs` loads providers from `build/`. `source util/scenic_env.sh` prepends `submodules/rdma-core/build/lib` to `LD_LIBRARY_PATH`, so any verbs application (`ibv_devinfo`, the distribution's perftest, user code) uses that `libibverbs` and finds `scenic_ib`. The system `libibverbs` cannot load the provider (private ABI tied to the rdma-core version). perftest is not a submodule: use the distribution package and record its version with results.
 
 ## libcoyote / pyCoyote
 - Coyote apps use `coyote::cThread` directly (`submodules/Coyote/sw`). See Coyote's `docs/agents/software.md` on master.
