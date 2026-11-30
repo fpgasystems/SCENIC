@@ -2,7 +2,7 @@
 
 **Purpose:** orientation map for agents working on SCENIC. Read this first, then the linked docs. Code is the source of truth; the paper (arXiv 2604.15128) may differ.
 
-**Refs:** SCENIC `main`; Coyote submodule pinned at `4e7b6fcd` (`integrations/SCENIC`). Coyote `file:line` references below are for that commit.
+**Refs:** SCENIC `main`; Coyote submodule pinned at `7ab6b86d` (`integrations/SCENIC`). Coyote `file:line` references below are for that commit.
 
 ## What SCENIC is
 A FPGA SmartNIC built as a Coyote design plus host software:
