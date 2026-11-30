@@ -1,6 +1,6 @@
 # Driver (`driver/`)
 
-**Purpose:** `scenic_driver.ko`, a single module made of Coyote's driver plus SCENIC's netdev and `ib_device`. GPL-2.0. The Coyote side (probe, vFPGA char devices, TLBs, ISRs) is documented in Coyote's `docs/agents/driver.md` on master.
+**Purpose:** `scenic_driver.ko`, a single module made of Coyote's driver plus SCENIC's netdev and `ib_device`. GPL-2.0. The Coyote side (probe, vFPGA char devices, TLBs, ISRs) is documented in `submodules/Coyote/docs/agents/driver.md`.
 
 ## Build
 `cd driver && make TARGET_PLATFORM=<ultrascale_plus|versal>` → `driver/build/scenic_driver.ko`.
@@ -17,12 +17,12 @@
 | [src/scenic_rdma.c](../../driver/src/scenic_rdma.c), [include/scenic_rdma.h](../../driver/include/scenic_rdma.h) | `ib_device` `scenic_ib%d` |
 | [include/scenic_rdma_abi.h](../../driver/include/scenic_rdma_abi.h) | Kernel↔provider udata structs (`cyt_rdma_*`) |
 
-Structs (`scenic_rdma_device`, `scenic_qp`, ...) and constants (`SCENIC_NETDEV_VFPGA_ID 0`, `BUFFER_RING_SIZE 512`, `BUFFER_STRIDE 6144`, `TX_NUM_SLOTS 512`, `SCENIC_MAX_NUM_*`, `IRQ_NET_PACKET_COALESCE 6`) live in Coyote's [coyote_defs.h](../../submodules/Coyote/driver/include/coyote_defs.h) (`:395`, `:1059-1108`, `:1269-1292`, `:1517-1663`) under `#ifdef EN_SCENIC`.
+Structs (`scenic_rdma_device`, `scenic_qp`, ...) and constants (`SCENIC_NETDEV_VFPGA_ID 0`, `BUFFER_RING_SIZE 512`, `BUFFER_STRIDE 6144`, `TX_NUM_SLOTS 512`, `SCENIC_MAX_NUM_*`, `IRQ_NET_PACKET_COALESCE 6`) live in Coyote's [coyote_defs.h](../../submodules/Coyote/driver/include/coyote_defs.h) (`:398`, `:1081-1130`, `:1303-1326`, `:1551-1697`) under `#ifdef EN_SCENIC`.
 
 ## Hooks into Coyote (all `#ifdef EN_SCENIC`)
-- Probe: [pci_xdma.c:709-722](../../submodules/Coyote/driver/src/platform/pci_xdma.c) / [pci_qdma.c:894-906](../../submodules/Coyote/driver/src/platform/pci_qdma.c) create the `ib_device`, then the netdev. Remove: `pci_xdma.c:768-771` / `pci_qdma.c:959-962`.
+- Probe: [pci_xdma.c:724-737](../../submodules/Coyote/driver/src/platform/pci_xdma.c) / [pci_qdma.c:927-940](../../submodules/Coyote/driver/src/platform/pci_qdma.c) create the `ib_device`, then the netdev. Remove (start of `pci_remove`): `pci_xdma.c:778-781` / `pci_qdma.c:987-990`.
 - IRQ: [vfpga_isr.c:84-90](../../submodules/Coyote/driver/src/vfpga/vfpga_isr.c). A user notify with value 6 calls `vfpga_net_irq_dispatch` (NAPI schedule) instead of the eventfd path.
-- Kernel-side Coyote API: `vfpga_dev_ioctl_impl(..., from_kernel=true)` ([vfpga_ops.c:100](../../submodules/Coyote/driver/src/vfpga/vfpga_ops.c)) to register a ctid, and `tlb_get_kernel_buffers` ([vfpga_gup.c:284](../../submodules/Coyote/driver/src/vfpga/vfpga_gup.c)) to map kernel DMA buffers into the vFPGA TLB.
+- Kernel-side Coyote API: `vfpga_dev_ioctl_impl(..., from_kernel=true)` ([vfpga_ops.c:112](../../submodules/Coyote/driver/src/vfpga/vfpga_ops.c)) to register a ctid, and `tlb_get_kernel_buffers` ([vfpga_gup.c:420](../../submodules/Coyote/driver/src/vfpga/vfpga_gup.c)) to map kernel DMA buffers into the vFPGA TLB.
 
 ## Netdev (`vfpga_net.c`)
 - **Register** (`:649-713`): `alloc_netdev("scenic_%d")`, `max_mtu` 4096, MAC from `mac_addr`, NAPI with `vfpga_net_poll`, ethtool reports 100GbE (`:613-627`).

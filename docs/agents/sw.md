@@ -1,11 +1,11 @@
 # Software (`submodules/rdma-core`)
 
-**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `eb49c2e5` (fork `fpgasystems/rdma-core`, branch `integrations/SCENIC`, rebased on upstream master). Line numbers below are for this commit.
+**Purpose:** user-space verbs on top of Coyote's RDMA stack. SCENIC has no `sw/` directory yet; all software lives in forked submodules. Refs: rdma-core `0ca52961` (fork `fpgasystems/rdma-core`, branch `integrations/SCENIC`, rebased on upstream master). Line numbers below are for this commit.
 
 ## rdma-core: `providers/scenic_ib`
 | File | Role |
 |---|---|
-| `CMakeLists.txt` | Compiles `submodules/Coyote/sw/src/*.cpp` into a static `Coyote` lib (`EN_AVX=1` by default: `-DEN_AVX -mavx`; `-O3`) and links it into the provider. Registered in the top-level `CMakeLists.txt:746` |
+| `CMakeLists.txt` | Compiles `submodules/Coyote/sw/src/*.cpp` into a static `Coyote` lib (`EN_AVX=1` by default: `-DEN_AVX -mavx`; `-O3`) and links it into the provider. Registered in the top-level `CMakeLists.txt:831` |
 | `scenic_ib.c` | Verbs provider (`PROVIDER_DRIVER(scenic_ib, ...)`) |
 | `cthread_bridge.{h,cpp}` | C wrapper around `coyote::cThread` (create, userMap, QP context, ARP, invoke RDMA, completion counters) |
 | `coyote_rdma_abi.h` | Copy of the kernel udata structs ([scenic_rdma_abi.h](../../driver/include/scenic_rdma_abi.h)) |
@@ -23,5 +23,5 @@ Build: `cd submodules/rdma-core && ./build.sh` → `build/lib/libscenic_ib-rdmav
 rdma-core is built in place (`-DIN_PLACE=1`): its `libibverbs` loads providers from `build/`. `source util/scenic_env.sh` prepends `submodules/rdma-core/build/lib` to `LD_LIBRARY_PATH`, so any verbs application (`ibv_devinfo`, the distribution's perftest, user code) uses that `libibverbs` and finds `scenic_ib`. The system `libibverbs` cannot load the provider (private ABI tied to the rdma-core version). perftest is not a submodule: use the distribution package and record its version with results.
 
 ## libcoyote / pyCoyote
-- Coyote apps use `coyote::cThread` directly (`submodules/Coyote/sw`). See Coyote's `docs/agents/software.md` on master.
+- Coyote apps use `coyote::cThread` directly (`submodules/Coyote/sw`). See `submodules/Coyote/docs/agents/software.md`.
 - pyCoyote is not a SCENIC submodule yet. The plan is to use pyCoyote/libcoyote unchanged, without SCENIC wrappers.

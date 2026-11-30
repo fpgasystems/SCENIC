@@ -8,7 +8,7 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 ## Start here
 - Agent docs: @docs/agents/scenic_top.md. It maps the repo, the Coyote features SCENIC uses and links to `hw.md`, `driver.md`, `sw.md`, `experiments.md`.
 - Known bugs: `.claude/plans/known_issues.md` (local, not committed). Check it before assuming a feature works.
-- Coyote's agent docs (`CLAUDE.md`, `docs/agents/`) exist on Coyote `master`, not on the pinned `integrations/SCENIC` commit. They describe master: e.g. master rejects networking on Versal, while `integrations/SCENIC` supports it (DCMAC, QSFP 0 only).
+- Coyote's agent docs (`submodules/Coyote/CLAUDE.md`, `docs/agents/`) describe upstream Coyote, not the SCENIC additions: e.g. they say networking is a CMake fatal error on Versal, while `integrations/SCENIC` supports it (DCMAC, QSFP 0 only).
 - Local planning files (not committed): `.claude/plans/master_plan.md` (work packages) and `.claude/plans/progress.md` (task ledger).
 
 ## Stack
@@ -46,8 +46,8 @@ Coyote provides the shell: host DMA, MMU/TLBs, the RoCEv2 stack and vFPGAs. SCEN
 - Clocks: 250 MHz on UltraScale+, 391 MHz on V80. APP runs on its own 150 MHz clock while `EN_CDC` is defined in `hw/base/arbitrary_packet_processing/vfpga_top.svh`.
 - The APP register map is duplicated in RTL (`host_networking_axi_ctrl_parser.sv`) and the driver (`vfpga_net.h`, raw offsets in `vfpga_net.c`). Change both together.
 - Several SCENIC driver structs and constants (`scenic_*`, `BUFFER_STRIDE`, `IRQ_NET_PACKET_COALESCE`) live in Coyote's `driver/include/coyote_defs.h` under `#ifdef EN_SCENIC`.
-- Coyote changes go through PRs into Coyote's `integrations/SCENIC`, then the SCENIC submodule pin is bumped. Never edit `submodules/Coyote` in place for SCENIC work.
-- Never hand-edit generated HDL in build dirs (`hw/**/build*/`). Edit `hw/` here or Coyote's templates/HDL via a Coyote PR.
+- Coyote's `integrations/SCENIC` is a WIP branch: approved changes are committed and pushed straight onto it (usually no PR), then the SCENIC submodule pin is bumped. Work in a Coyote worktree, never in `submodules/Coyote` in place.
+- Never hand-edit generated HDL in build dirs (`hw/**/build*/`). Edit `hw/` here or Coyote's templates/HDL on `integrations/SCENIC`.
 
 ## When compacting
 Preserve the list of modified files (SCENIC and Coyote), the architectures and layers they touch, build/sim commands used and their results, the current task ID from `progress.md`, and any open known_issues IDs.
